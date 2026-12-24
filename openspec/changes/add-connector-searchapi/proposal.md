@@ -16,7 +16,8 @@ Transparency, YouTube transcripts) behind one key.
 - **connectors/searchapi**: provider (`presets.auth.bearer()` on
   `https://www.searchapi.io/api/v1`, one `default` pool "SearchApi
   searches", provider-level leaf `PER_CALL` at 1 search, `output.fromError`
-  reading the vendor's `{error}` body) and 16 endpoints:
+  reading the vendor's `{error}` body, `output.fromResponse` removing
+  inline images) and 16 endpoints:
   `google/search`, `google/ai-mode`, `google/news`, `google/maps`,
   `google/maps/reviews`, `google/local`, `google/shopping`,
   `google/scholar`, `google/trends`, `google/ads-transparency`,
@@ -26,6 +27,11 @@ Transparency, YouTube transcripts) behind one key.
   public `endpoint`. Its `input.toRequest` adds the `engine` value, so a
   caller never sends it; the query schemas are `.strict()`, so a caller
   cannot override it either.
+- Some engines inline favicons and thumbnails as `data:image/...` text:
+  half of a Google News response, measured on 2026-12-24. A caller cannot
+  use them and a model pays for every character, so no endpoint returns
+  them. Image URLs stay, and so does text that only shows the
+  `data:image/png;base64,{data}` format.
 - Fixtures are provider-level chains in `connectors/searchapi/fixtures/`
   with `{{request.url}}` bindings: one recorded happy path per endpoint,
   a recorded no-results 200, and one recorded 401 that every endpoint's

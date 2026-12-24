@@ -1,0 +1,38 @@
+{
+    "name": "scrape-site-error",
+    "description": "SearchApi /scrape of a page that answers 500 (https://httpbin.org/status/500, recorded 2026-12-24, response headers trimmed): the call itself is a 200, the status of the site is in `target.status`, and the meter says 0.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "scrape_metadata": {
+                        "id": "scrape_BDxdgbaOAbjRUdZXAL4QMZ8G",
+                        "status": "completed",
+                        "created_at": "2026-12-24T14:10:49Z",
+                        "request_time_taken": 0.48,
+                        "credits": 0,
+                        "mode": "http"
+                    },
+                    "target": {
+                        "status": 500,
+                        "final_url": "https://httpbin.org/status/500",
+                        "headers": {
+                            "content-type": [
+                                "text/html; charset=utf-8"
+                            ]
+                        },
+                        "cookies": []
+                    },
+                    "outputs": {
+                        "markdown": ""
+                    }
+                }
+            }
+        }
+    ]
+}

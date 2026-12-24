@@ -664,6 +664,7 @@
         "searchapi#google/shopping",
         "searchapi#google/trends",
         "searchapi#instagram/profile",
+        "searchapi#scrape",
         "searchapi#youtube/search",
         "searchapi#youtube/transcript",
         "searchapi#youtube/video",

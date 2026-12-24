@@ -15,3 +15,7 @@
 - [x] 1.5 `deno task ids:check --update`
 - [x] 1.6 `deno task check && deno task ids:check && deno task test` pass
       with no network
+- [x] 1.7 `output.fromResponse` takes inline images out of every response;
+      `provider.test.ts` covers which images go and which text stays, and the
+      google/search, google/news and google/local tests state the recorded
+      fields that go
