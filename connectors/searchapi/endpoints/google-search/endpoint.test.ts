@@ -1,5 +1,6 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { fromFileUrl } from "@std/path";
+import type { Json } from "@shared/core";
 import {
     liveSkip,
     loadFixture,
@@ -26,7 +27,22 @@ Deno.test(`${ID} happy (recorded): 1 search, engine pinned`, async () => {
         credits: { default: 1 },
         evidence: { CALL: 1 },
     });
-    assertEquals(result.output, fixture.calls[0].res.body);
+    // the recorded body, minus the images the vendor inlined in it
+    const expected = structuredClone(fixture.calls[0].res.body) as {
+        ads: { favicon?: string }[];
+        knowledge_graph: {
+            images: string[];
+            people_also_search_for: { image?: string }[];
+        };
+        organic_results: { favicon?: string }[];
+    };
+    delete expected.ads[0].favicon;
+    expected.knowledge_graph.images = [];
+    for (const item of expected.knowledge_graph.people_also_search_for) {
+        delete item.image;
+    }
+    for (const row of expected.organic_results) delete row.favicon;
+    assertEquals(result.output, expected as Json);
     const output = result.output as Record<string, unknown>;
     assertEquals(
         (output.search_parameters as Record<string, unknown>).engine,

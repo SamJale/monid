@@ -5,7 +5,8 @@
 ### Requirement: SearchApi provider definition
 The searchapi provider SHALL declare name `searchapi`, `request.baseUrl`
 `https://www.searchapi.io/api/v1`, auth `presets.auth.bearer()`, a single
-`default` credit pool labelled "SearchApi searches", and a provider-level
+`default` credit pool labelled "SearchApi searches", a provider-level
+`output.fromResponse` that removes inline images, and a provider-level
 `output.fromError` that reads `error`, then `message`, from the error body.
 
 #### Scenario: Catalog surface
@@ -44,3 +45,23 @@ bills that search). A non-2xx SHALL settle at zero.
 - **WHEN** a run returns 401 `{error: "Invalid API key."}`
 - **THEN** usage is `{credits: {}, evidence: {}}` and the message is
   "Invalid API key."
+
+### Requirement: No inline image reaches the caller
+The provider SHALL declare one `output.fromResponse` for every searchapi
+endpoint. It SHALL drop a field or list item that is only a `data:image/...`
+address with data, and SHALL leave the address empty where the image is part
+of a longer text. Everything else SHALL pass through unchanged.
+
+#### Scenario: Recorded responses
+- **WHEN** the google/search, google/news and google/local fixtures replay
+- **THEN** the output is the recorded body without its inline favicons,
+  thumbnails and images
+
+#### Scenario: Image inside a longer text
+- **WHEN** a response field has `<img src="data:image/png;base64,iVBO...">`
+- **THEN** the output has `<img src="">`
+
+#### Scenario: Text about the format
+- **WHEN** a response shows `data:image/jpeg;base64,{base64_image}` in a code
+  sample
+- **THEN** the text is unchanged

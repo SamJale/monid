@@ -19,6 +19,11 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  *
  * Vendor errors are `{error: "..."}`; `output.fromError` passes that text
  * through as the message.
+ *
+ * Some engines inline favicons and thumbnails as `data:image/...` text
+ * (half of a Google News response, measured 2026-12-24). A caller cannot
+ * use it and a model pays for every character, so `output.fromResponse`
+ * takes it out of every response.
  */
 export default defineProvider({
     name: "searchapi",
@@ -43,6 +48,8 @@ export default defineProvider({
             "1 SearchApi search per successful call. A non-2xx response " +
             "is not billed; a 200 whose engine found nothing (an `error` " +
             "string instead of results) is billed by the vendor and here.",
+            "Images the vendor inlines as `data:image/...` text (favicons, " +
+            "thumbnails) are removed from every response; image URLs stay.",
         ],
     },
     auth: { inject: presets.auth.bearer() },
@@ -59,6 +66,32 @@ export default defineProvider({
         },
     },
     output: {
+        /** Every response minus its inline images. A field that is only an
+         *  image goes, key included; an image inside a longer text (HTML,
+         *  Markdown) leaves its address empty. The first pattern finds the
+         *  addresses: a quoted one up to its closing quote, an SVG up to its
+         *  last tag, any other while its data runs. The second asks for real
+         *  data after the comma (16 characters of it, or the start of an
+         *  SVG), so documentation that only shows the format,
+         *  `data:image/png;base64,{data}`, stays as written. */
+        fromResponse: ({ data }) =>
+            JSON.parse(JSON.stringify(data.output), (_key, value) => {
+                if (Array.isArray(value)) {
+                    return value.filter((item) => item !== undefined);
+                }
+                if (typeof value !== "string" || !/data:image/i.test(value)) {
+                    return value;
+                }
+                const text = value.replace(
+                    /(["']|&quot;|&#x27;|&#39;)data:image(?:(?!\1)[^\\])*(?=\\*\1)|data:image[^\s,"'`()<>]*,\s*(?:(?:<|%3c)svg(?:(?!data:image\/svg)[^])*?(?:<|%3c)\/svg(?:>|%3e)|(?:[^\s"'`()<>\\&]|\\+(?:\/|u00[23][\da-f])|&#x[23][bdf];)*)/gi,
+                    (address, quote = "") =>
+                        /^[^,]*,\s*(?:(?:[a-z\d+\/]|%[\da-f]{2}|\\+(?:\/|u002[bf])|&#x2[bf];){16}|(?:<|&lt;|%3c|\\+u003c)(?:svg|[?!]|%3f|%21))/i
+                                .test(address)
+                            ? quote
+                            : address,
+                );
+                return text === "" ? undefined : text;
+            }),
         /** SearchApi error envelopes are `{error: "..."}`. */
         fromError: ({ data, utils }) => {
             const error = utils.json.optionalGet(data.output, "$.error");
