@@ -1,10 +1,12 @@
 import { defineProvider, presets, UsageModelKind } from "@shared/core";
 
 /**
- * SearchApi (searchapi.io): real-time search engine results as JSON. One
+ * SearchApi (searchapi.io): real-time search engine results as JSON, and
+ * web pages as Markdown or HTML. One
  * `GET https://www.searchapi.io/api/v1/search` for every engine, chosen by
- * the `engine` query parameter; each endpoint here pins its engine in
- * `input.toRequest`, so callers never send it. Auth is
+ * the `engine` query parameter; each search endpoint here pins its engine
+ * in `input.toRequest`, so callers never send it. Web pages come from
+ * `POST https://www.searchapi.io/api/v1/scrape`. Auth is
  * `Authorization: Bearer <key>` (the vendor also accepts `api_key` in the
  * query string; the header keeps the key out of URLs).
  *
@@ -14,8 +16,10 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * billed: a non-2xx (bad key, invalid parameter, out of searches, engine
  * error) draws nothing. A 200 whose engine found nothing carries an
  * `error` string in place of the results and IS billed by the vendor, so
- * the flat PER_CALL here bills it too. Responses carry no usage meter, so
- * there is no `consolidate`: the derived fold is the bill.
+ * the flat PER_CALL here bills it too. Search responses carry no usage
+ * meter, so there is no provider `consolidate`: the derived fold is the
+ * bill. A scrape draws on the same searches and does report a meter; that
+ * endpoint states its own usage.
  *
  * Vendor errors are `{error: "..."}`; `output.fromError` passes that text
  * through as the message.
@@ -23,14 +27,14 @@ import { defineProvider, presets, UsageModelKind } from "@shared/core";
  * Some engines inline favicons and thumbnails as `data:image/...` text
  * (half of a Google News response, measured 2026-12-24). A caller cannot
  * use it and a model pays for every character, so `output.fromResponse`
- * takes it out of every response.
+ * takes it out of every response, scraped pages included.
  */
 export default defineProvider({
     name: "searchapi",
     meta: {
         displayName: "SearchApi",
         summary: "Real-time Google, Bing, YouTube, Amazon and Instagram " +
-            "results as JSON: 1 search per call.",
+            "results as JSON, and public web pages as Markdown.",
         description: "SearchApi returns live search engine results as " +
             "structured JSON. This connector covers Google (Search with " +
             "the AI Overview, AI Mode, News, Maps, Maps reviews, Local, " +
@@ -38,14 +42,18 @@ export default defineProvider({
             "Bing, YouTube (search, video details and transcripts), " +
             "Amazon search and Instagram profiles. Every result is " +
             "fetched live at call time, with location targeting down to " +
-            "a city or coordinates. Each call costs one search; failed " +
-            "requests are free. New accounts get 100 free searches at " +
-            "https://www.searchapi.io.",
+            "a city or coordinates. `searchapi#scrape` reads the pages " +
+            "behind the results: a public URL as Markdown or HTML, with " +
+            "a real browser only when the page needs one. A search costs " +
+            "one search; a scrape costs one, or five when a browser " +
+            "answered; failed requests are free. New accounts get 100 " +
+            "free searches at https://www.searchapi.io.",
         homepageUrl: "https://www.searchapi.io",
         docsUrl: "https://www.searchapi.io/docs/google",
-        categories: ["web-search"],
+        categories: ["web-search", "web-scraping"],
         notes: [
-            "1 SearchApi search per successful call. A non-2xx response " +
+            "1 SearchApi search per successful search call; " +
+            "`searchapi#scrape` states its own cost. A non-2xx response " +
             "is not billed; a 200 whose engine found nothing (an `error` " +
             "string instead of results) is billed by the vendor and here.",
             "Images the vendor inlines as `data:image/...` text (favicons, " +
@@ -57,7 +65,7 @@ export default defineProvider({
     timeouts: { requestMs: 90_000, runMs: 90_000 },
     usage: {
         /** THE credit system (design D26): SearchApi meters in searches,
-         *  1 per request on every engine. */
+         *  1 per request on every engine. Scrapes draw on the same pool. */
         credits: { default: { label: "SearchApi searches" } },
         model: {
             kind: UsageModelKind.PER_CALL,

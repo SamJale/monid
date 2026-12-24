@@ -1,0 +1,38 @@
+{
+    "name": "scrape-ok",
+    "description": "SearchApi /scrape of https://example.com with `mode` http (recorded 2026-12-24, response headers trimmed): the vendor meter `scrape_metadata.credits` says 1 search.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "scrape_metadata": {
+                        "id": "scrape_J5LYb8OlzK2kIlXgWePV7mjN",
+                        "status": "completed",
+                        "created_at": "2026-12-24T14:10:49Z",
+                        "request_time_taken": 1.54,
+                        "credits": 1,
+                        "mode": "http"
+                    },
+                    "target": {
+                        "status": 200,
+                        "final_url": "https://example.com/",
+                        "headers": {
+                            "content-type": [
+                                "text/html; charset=utf-8"
+                            ]
+                        },
+                        "cookies": []
+                    },
+                    "outputs": {
+                        "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n"
+                    }
+                }
+            }
+        }
+    ]
+}

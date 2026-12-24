@@ -1,0 +1,27 @@
+{
+    "name": "scrape-error",
+    "description": "SearchApi /scrape of a site that cannot be reached (recorded 2026-12-24): 502 with `error_code` and `error`, zero-billed.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 502,
+                "body": {
+                    "scrape_metadata": {
+                        "id": "scrape_0kgvBjl2zyB4ir6ynOM1Rya8",
+                        "status": "failed",
+                        "created_at": "2026-12-24T14:10:49Z",
+                        "request_time_taken": 0.12,
+                        "credits": 0,
+                        "mode": "http"
+                    },
+                    "error_code": "target_unreachable",
+                    "error": "The website, or a page it redirected to, could not be reached. You were not charged."
+                }
+            }
+        }
+    ]
+}

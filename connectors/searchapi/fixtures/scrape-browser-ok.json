@@ -1,0 +1,39 @@
+{
+    "name": "scrape-browser-ok",
+    "description": "SearchApi /scrape of https://crates.io/crates/serde in auto mode (recorded 2026-12-24, response headers and Markdown trimmed): the page needs JavaScript, so the vendor stepped up to a browser and the meter says 5 searches.",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "{{request.url}}"
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "scrape_metadata": {
+                        "id": "scrape_vPKmp9NjWYp3sN5qA4qxy2LV",
+                        "status": "completed",
+                        "created_at": "2026-12-24T14:10:49Z",
+                        "request_time_taken": 3.78,
+                        "credits": 5,
+                        "mode": "browser",
+                        "is_wait_complete": true
+                    },
+                    "target": {
+                        "status": 200,
+                        "final_url": "https://crates.io/crates/serde",
+                        "headers": {
+                            "content-type": [
+                                "text/html; charset=utf-8"
+                            ]
+                        },
+                        "cookies": []
+                    },
+                    "outputs": {
+                        "markdown": "# serde v1.0.230\n\nA generic serialization/deserialization framework\n"
+                    }
+                }
+            }
+        }
+    ]
+}
